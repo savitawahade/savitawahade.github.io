@@ -254,7 +254,8 @@ about: () => `<div class="scr"><div class="main nobar"><div class="hd">${back_()
 editmode: () => `<div class="scr"><div style="background:#101828;color:#fff;margin:-16px -16px 0;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px" class="row">${`<button class="cb" style="background:rgba(255,255,255,.15);border:0;color:#fff;width:36px;height:36px" data-a="back" aria-label="Back">${I('back',18)}</button>`}<span style="flex:1;font-size:15px">${t('emTitle')}</span><button class="btn" style="width:auto;min-height:36px;padding:0 14px;background:#fff;color:#101828;font-size:15px" data-a="back">${t('exit')}</button></div><div class="main nobar" style="padding-top:16px"><div><span class="lbl">${t('shopName')}</span><label class="in" style="border:2px dashed #E07A3B"><input id="emName" value="${esc(S.shop.name)}"></label></div><div><span class="lbl">${t('mainBtn')}</span><label class="in" style="border:2px dashed #E07A3B"><input id="emBtn" value="${esc(S.set.mainBtn || t('addRec'))}"></label></div><button class="btn" data-a="emSave">${t('saveB')}</button></div></div>`
 };
 
-function render() { theme(); root.innerHTML = (V[cur.name] || V.home)(); if (cur.name === 'splash') setTimeout(() => { if (cur.name === 'splash') go(S.step === 'in' ? 'home' : 'lang', {}, true); }, 1900); const h = root.querySelector('h1'); if (h && S.set.aloud) speak(h.textContent); }
+function fitBottom() { const b = root.querySelector('.bottom'), m = root.querySelector('.main'); if (b && m) m.style.paddingBottom = (b.offsetHeight + 24) + 'px'; }
+function render() { theme(); root.innerHTML = (V[cur.name] || V.home)(); fitBottom(); if (cur.name === 'splash') setTimeout(() => { if (cur.name === 'splash') go(S.step === 'in' ? 'home' : 'lang', {}, true); }, 1900); const h = root.querySelector('h1'); if (h && S.set.aloud) speak(h.textContent); }
 
 // photos: shrink to save phone space
 let pickFor = null;
@@ -320,6 +321,8 @@ document.addEventListener('input', e => { const k = e.target.dataset.in; if (!k)
 document.addEventListener('change', e => { const k = e.target.dataset.in; if (k === 'theme') { S.set.theme = e.target.value; store(); render(); } if (k === 'keyUsed') { const r = S.records.find(x => x.id === cur.p.id); if (r) { if (r.keyUsed !== e.target.value) { const ob = S.blanks.find(b => b.code === r.keyUsed); if (ob) ob.n++; const nb = S.blanks.find(b => b.code === e.target.value); if (nb) nb.n = Math.max(0, nb.n - 1); } r.keyUsed = e.target.value; store(); render(); } } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'q') { tab('records'); cur.p.q = e.target.value; render(); } });
 window.addEventListener('popstate', () => {});
+window.addEventListener('resize', fitBottom);
+document.addEventListener('focusin', e => { if (e.target.matches('input,textarea,select')) setTimeout(() => e.target.scrollIntoView({block:'center', behavior:'smooth'}), 350); });
 try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.includes('claude')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 render();
 }
